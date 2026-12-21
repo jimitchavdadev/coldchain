@@ -1,15 +1,3 @@
-# Security and Reliability — ColdChain: Perishable Goods Monitoring (A05)
+# Security & Reliability — ColdChain
 
-**Verification Status:** `IMPLEMENTED AND VERIFIED`
-
-## 1. Input Validation & Data Protection
-- Server-side validation enforces required fields and numeric/domain bounds on write endpoints.
-- Parameterized SQL / ORM queries prevent SQL injection.
-- Environment configuration is separated into `.env` (gitignored) and `.env.example`.
-
-## 2. Environment Variables Referenced
-- None detected in static file scan.
-
-## 3. Reliability & Known Limitations
-- Local development uses containerized databases via `docker-compose.yml` and `docker-compose.host.yml`.
-- Production hardening (TLS termination, secret vault integration, external SSO) is `PLANNED` unless explicitly configured in the project's auth module.
+See [SECURITY_AUDIT.md](./SECURITY_AUDIT.md). Uses `MaxBytesReader`, `CORS_ORIGINS` allowlist, server timeouts, graceful shutdown, and custody-party validation.
