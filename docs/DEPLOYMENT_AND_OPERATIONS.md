@@ -1,11 +1,3 @@
-# Deployment and Operations — ColdChain: Perishable Goods Monitoring (A05)
+# Deployment & Operations — ColdChain
 
-**Verification Status:** `PLANNED`
-
-## 1. Containerized Infrastructure
-`docker-compose.yml` images:
-- None detected in static file scan.
-
-## 2. Health Checks & Monitoring
-- Backend exposes health endpoints (e.g., `/api/health` or `/health`) and structured logs.
-- Production orchestration beyond local Docker Compose (e.g., managed cloud DB, autoscaling) is `PLANNED` unless a `k8s/` manifest is present.
+Run Go API (`API_PORT=8106 COLDCHAIN_STATE_FILE=./state.json go run ./cmd/server`) and build frontend (`cd frontend && npm run build`).

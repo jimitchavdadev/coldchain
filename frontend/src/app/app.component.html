@@ -1,0 +1,132 @@
+<main class="cc-shell">
+  <header class="cc-header">
+    <div>
+      <h1 style="margin:0;font-size:22px">ColdChain</h1>
+      <p style="margin:4px 0 0;color:#cbd5e1;font-size:13px">Perishable Goods Telemetry, Excursions &amp; Custody Handovers</p>
+    </div>
+    <button type="button" class="cc-btn" (click)="refresh()" [disabled]="loading">
+      {{ loading ? "Refreshing..." : "Refresh Data" }}
+    </button>
+  </header>
+
+  <div *ngIf="error" role="alert" class="cc-alert">{{ error }}</div>
+  <div *ngIf="statusMsg" role="status" class="cc-status">{{ statusMsg }}</div>
+
+  <p *ngIf="!loading && shipments.length === 0">No shipments found.</p>
+
+  <section class="cc-cards" aria-label="Shipments">
+    <button
+      type="button"
+      *ngFor="let s of shipments"
+      class="cc-card"
+      [class.selected]="s.id === selectedId"
+      (click)="selectShipment(s.id)"
+    >
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong>{{ s.id }} — {{ s.cargo }}</strong>
+        <span style="font-size:12px;font-weight:700">{{ s.status }}</span>
+      </div>
+      <div style="font-size:13px;color:#475569;margin-bottom:6px">{{ s.origin }} → {{ s.destination }}</div>
+      <div style="font-size:14px;margin-bottom:4px">Temp: <strong>{{ s.current_temp_c }}°C</strong> (Safe: {{ s.min_temp_c }}..{{ s.max_temp_c }}°C)</div>
+      <div style="font-size:13px">Custodian: {{ s.custodian }} | Risk: <strong>{{ s.spoilage_risk }}</strong> ({{ s.excursion_mins }}m)</div>
+    </button>
+  </section>
+
+  <section class="cc-forms">
+    <form class="cc-panel" (submit)="submitTelemetry($event)">
+      <h2 style="margin:0 0 12px;font-size:17px">Record Telemetry</h2>
+      <div class="cc-field">
+        <label for="cc-tel-ship">Shipment</label>
+        <select id="cc-tel-ship" [value]="selectedId" (change)="selectShipment($any($event.target).value)">
+          <option *ngFor="let s of shipments" [value]="s.id">{{ s.id }} — {{ s.cargo }}</option>
+        </select>
+      </div>
+      <div class="cc-field">
+        <label for="cc-temp">Temperature (°C)</label>
+        <input id="cc-temp" type="number" step="0.1" [value]="tempC" (input)="tempC = $any($event.target).value" />
+      </div>
+      <div class="cc-field">
+        <label for="cc-hum">Humidity (%)</label>
+        <input id="cc-hum" type="number" step="1" [value]="humidityPct" (input)="humidityPct = $any($event.target).value" />
+      </div>
+      <div class="cc-field">
+        <label for="cc-dur">Interval Duration (mins)</label>
+        <input id="cc-dur" type="number" step="1" [value]="durationMins" (input)="durationMins = $any($event.target).value" />
+      </div>
+      <button type="submit" class="cc-btn" [disabled]="busy || !selectedId">Submit Telemetry</button>
+    </form>
+
+    <form class="cc-panel" (submit)="submitHandover($event)">
+      <h2 style="margin:0 0 12px;font-size:17px">Custody Handover</h2>
+      <div class="cc-field">
+        <label for="cc-from">From Custodian</label>
+        <input id="cc-from" type="text" [value]="fromParty" (input)="fromParty = $any($event.target).value" />
+      </div>
+      <div class="cc-field">
+        <label for="cc-to">To Party</label>
+        <input id="cc-to" type="text" [value]="toParty" (input)="toParty = $any($event.target).value" placeholder="Receiving Hub" />
+      </div>
+      <div class="cc-field">
+        <label for="cc-cond">Condition</label>
+        <select id="cc-cond" [value]="condition" (change)="condition = $any($event.target).value">
+          <option value="sealed_ok">sealed_ok</option>
+          <option value="alert_noted">alert_noted</option>
+          <option value="damaged">damaged</option>
+        </select>
+      </div>
+      <div class="cc-field">
+        <label for="cc-note">Evidence Note</label>
+        <input id="cc-note" type="text" [value]="evidenceNote" (input)="evidenceNote = $any($event.target).value" />
+      </div>
+      <button type="submit" class="cc-btn" [disabled]="busy || !selectedId">Transfer Custody</button>
+    </form>
+
+    <form class="cc-panel" (submit)="submitShipment($event)">
+      <h2 style="margin:0 0 12px;font-size:17px">Register Shipment</h2>
+      <div class="cc-field"><label for="cc-id">Shipment ID</label><input id="cc-id" type="text" [value]="newId" (input)="newId = $any($event.target).value" placeholder="SHP-103" /></div>
+      <div class="cc-field"><label for="cc-cargo">Cargo</label><input id="cc-cargo" type="text" [value]="newCargo" (input)="newCargo = $any($event.target).value" placeholder="Blueberries" /></div>
+      <div class="cc-field"><label for="cc-orig">Origin</label><input id="cc-orig" type="text" [value]="newOrigin" (input)="newOrigin = $any($event.target).value" /></div>
+      <div class="cc-field"><label for="cc-dest">Destination</label><input id="cc-dest" type="text" [value]="newDest" (input)="newDest = $any($event.target).value" /></div>
+      <div class="cc-field"><label for="cc-cust">Initial Custodian</label><input id="cc-cust" type="text" [value]="newCustodian" (input)="newCustodian = $any($event.target).value" /></div>
+      <div class="cc-field"><label for="cc-min">Min / Max / Current (°C)</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <input aria-label="Min Temp" type="number" step="0.1" [value]="newMin" (input)="newMin = $any($event.target).value" />
+          <input aria-label="Max Temp" type="number" step="0.1" [value]="newMax" (input)="newMax = $any($event.target).value" />
+          <input aria-label="Current Temp" type="number" step="0.1" [value]="newCur" (input)="newCur = $any($event.target).value" />
+        </div>
+      </div>
+      <button type="submit" class="cc-btn" [disabled]="busy">Create Shipment</button>
+    </form>
+  </section>
+
+  <section class="cc-forms" *ngIf="selectedId">
+    <div class="cc-panel">
+      <h2 style="margin:0 0 10px;font-size:16px">Telemetry Log ({{ selectedId }})</h2>
+      <p *ngIf="telemetryLog.length === 0">No telemetry points recorded.</p>
+      <div class="cc-table-wrap" *ngIf="telemetryLog.length > 0">
+        <table class="cc-table">
+          <thead><tr><th>Temp (°C)</th><th>Humidity</th><th>Excursion</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let t of telemetryLog">
+              <td>{{ t.temp_c }}°C</td><td>{{ t.humidity_pct }}%</td><td>{{ t.excursion ? "YES" : "No" }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cc-panel">
+      <h2 style="margin:0 0 10px;font-size:16px">Custody Ledger ({{ selectedId }})</h2>
+      <p *ngIf="handoverLog.length === 0">No custody handovers recorded.</p>
+      <div class="cc-table-wrap" *ngIf="handoverLog.length > 0">
+        <table class="cc-table">
+          <thead><tr><th>From</th><th>To</th><th>Condition</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let h of handoverLog">
+              <td>{{ h.from_party }}</td><td>{{ h.to_party }}</td><td>{{ h.condition }}</td><td>{{ h.evidence_note }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
