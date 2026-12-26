@@ -134,3 +134,7 @@ cd frontend && npm ci && npm test && npm run build && npm run dev
 ## Contributing
 
 Branch from `dev`, ensure `bash scripts/check_line_limit.sh`, `go test -v -race ./...`, `npm test`, and `npm run build` pass.
+
+## License
+
+Copyright 2026 Jimit Chavda. Licensed under the [Apache License, Version 2.0](LICENSE).
