@@ -16,6 +16,7 @@
     "zone.js": "^0.15.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "typescript": "^5.7.2",
     "vite": "^6.0.5",
     "vitest": "^3.0.4"
