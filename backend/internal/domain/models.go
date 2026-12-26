@@ -18,11 +18,12 @@ type Shipment struct {
 }
 
 type TelemetryPoint struct {
-	RecordedAt time.Time `json:"recorded_at"`
-	ShipmentID string    `json:"shipment_id"`
-	TempC      float64   `json:"temp_c"`
-	Humidity   float64   `json:"humidity_pct"`
-	Excursion  bool      `json:"excursion"`
+	RecordedAt   time.Time `json:"recorded_at"`
+	ShipmentID   string    `json:"shipment_id"`
+	TempC        float64   `json:"temp_c"`
+	Humidity     float64   `json:"humidity_pct"`
+	DurationMins int       `json:"duration_mins,omitempty"`
+	Excursion    bool      `json:"excursion"`
 }
 
 type CustodyHandover struct {
